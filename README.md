@@ -52,6 +52,12 @@ const storeName = storeOf(User) // typically "user" or a derived name
 You can now use `storeName` to read/write `User` instances through your
 own persistence mechanism (SQL, NoSQL, in‑memory, …).
 
+### Computed properties
+
+Apply `@SkipWrite()` to a stored scalar field maintained separately from ordinary MySQL inserts and updates.
+The field remains part of the schema and can be read, sorted and used in search criteria.
+Storage adapters can check this metadata with `skipWriteOf(object, property)`.
+
 ### Example with custom store name and transformers
 
 In a real application you rarely use `@itrocks/store` alone. Instead,

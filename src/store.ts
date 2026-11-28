@@ -1,5 +1,10 @@
-import { baseType, ObjectOrType, Type }  from '@itrocks/class-type'
-import { decorateCallback, decoratorOf } from '@itrocks/decorator/class'
+import { baseType }          from '@itrocks/class-type'
+import type { ObjectOrType } from '@itrocks/class-type'
+import type { Type }         from '@itrocks/class-type'
+import { decorateCallback }  from '@itrocks/decorator/class'
+import { decoratorOf }       from '@itrocks/decorator/class'
+
+export { SkipWrite, skipWriteOf } from './skip-write'
 
 const STORE = Symbol('store')
 
