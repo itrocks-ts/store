@@ -1,12 +1,16 @@
 import { baseType }          from '@itrocks/class-type'
 import type { ObjectOrType } from '@itrocks/class-type'
 import type { Type }         from '@itrocks/class-type'
+import { typeOf }            from '@itrocks/class-type'
+import { decorate }          from '@itrocks/decorator/class'
 import { decorateCallback }  from '@itrocks/decorator/class'
 import { decoratorOf }       from '@itrocks/decorator/class'
+import { ownDecoratorOf }    from '@itrocks/decorator/class'
 
 export { SkipWrite, skipWriteOf } from './skip-write'
 
-const STORE = Symbol('store')
+const FORMER_STORE = Symbol('formerStore')
+const STORE        = Symbol('store')
 
 type Dependencies = {
 	setTransformers?: (target: Type) => void
@@ -15,6 +19,16 @@ type Dependencies = {
 
 const depends: Dependencies = {
 	toStoreName: targetName => targetName
+}
+
+export function FormerStore(...names: string[])
+{
+	return decorate(FORMER_STORE, names)
+}
+
+export function formerStoresOf(target: ObjectOrType): readonly string[]
+{
+	return ownDecoratorOf<readonly string[]>(baseType(typeOf(target)), FORMER_STORE, [])
 }
 
 export function storeDependsOn(dependencies: Partial<Dependencies>)

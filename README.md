@@ -49,6 +49,9 @@ class User
 const storeName = storeOf(User) // typically "user" or a derived name
 ```
 
+Use `@FormerStore('previous_name')` on a class whose store has been renamed. `formerStoresOf()` reads the previous
+store names for the model. The current name still comes from `@Store()`.
+
 You can now use `storeName` to read/write `User` instances through your
 own persistence mechanism (SQL, NoSQL, in‑memory, …).
 
