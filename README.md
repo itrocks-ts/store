@@ -199,6 +199,15 @@ function storeOf(target: ObjectOrType): string | false
 This is usually called by infrastructure code (ORM, DAOs, query
 builders) rather than by domain classes themselves.
 
+### `ReadWith(...properties)`
+
+Declare the scalar properties a read transformer needs from the same stored object. For example,
+`@ReadWith('imageBytes')` on a text property lets a projection supply the raw image bytes to that text property's
+read transformer. The MySQL adapter reads these dependencies in the same query. The public projection contains
+only the requested fields.
+
+`readWithOf(target, property)` returns the declared property names.
+
 ## Typical use cases
 
 - **Entity mapping to a storage backend** – mark your domain classes

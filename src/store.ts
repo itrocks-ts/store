@@ -7,6 +7,7 @@ import { decorateCallback }  from '@itrocks/decorator/class'
 import { decoratorOf }       from '@itrocks/decorator/class'
 import { ownDecoratorOf }    from '@itrocks/decorator/class'
 
+export { ReadWith, readWithOf }   from './read-with'
 export { SkipWrite, skipWriteOf } from './skip-write'
 
 const FORMER_STORE = Symbol('formerStore')
