@@ -155,8 +155,7 @@ function Store(name?: string | false): DecorateCaller<object>
     the store name from the base class name using `toStoreName`.
   - non‑empty `string` – force a specific store name (for example to
     match an existing table or collection name).
-  - `false` – disable automatic transformer registration (if any) for
-    this class while still allowing a store name to be retrieved.
+  - `false` – mark the class as not stored and disable automatic transformer registration.
 
 #### Behaviour
 
@@ -223,3 +222,75 @@ only the requested fields.
   mappers, lazy‑loading helpers, schema generators, …) to discover
   storable entities and their store names without coupling them to your
   domain model.
+
+## Property storage
+
+Apply the same decorator to an instance property, a getter/setter pair, or a constructor parameter property.
+Metadata is inherited; a declaration on the derived class overrides it. Decorate only one accessor in a get/set pair.
+
+`@Store(false)` excludes the property from database reads, writes, schema generation and indexes.
+The property remains available to reflection and views. Existing database columns are retained by the maintainer's
+normal preservation policy. `@SkipWrite()` instead keeps the column readable and only suppresses ordinary writes.
+
+`@Store('column_name')` uses that exact base name. Reference suffixes are added by storage engines, including for explicit names.
+`@Store()` on a property retains its conventional name.
+`storeOf(target, property)` returns `false` for an excluded property, its explicit name when supplied,
+or the property name converted with `toColumn()` from `@itrocks/rename` otherwise. Use `storeFormatOf(target, property)` to read the storage mode separately.
+The one-argument `storeOf(target)` continues to read the class's table setting.
+
+### Embedded JSON
+
+Import the `JSON` token from this package; it is distinct from JavaScript's global `JSON` utility.
+
+```ts
+import { JSON, Store } from '@itrocks/store'
+import { OrderLine }   from './order-line'
+
+@Store()
+export class Order
+{
+	@Store(false)
+	get preview(): string { return 'Preview' }
+
+	@Store('order_number')
+	number: string = ''
+
+	@Store(JSON)
+	lines: OrderLine[] = []
+
+	constructor(@Store(false) public sessionNote: string = '') {}
+}
+
+```
+
+File `order-line.ts`:
+
+```ts
+export class OrderLine
+{
+	quantity: number = 1
+}
+```
+
+The MySQL adapter stores the complete object or collection in one JSON column, without related table operations.
+Reading restores each declared class recursively, including Date and bigint fields. Bigints are encoded as strings.
+Constructor defaults remain for excluded or absent fields. Nested `@Store(false)` fields are omitted, and explicit
+property names also apply to JSON keys. Cyclic values are rejected. Classes must support zero-argument construction
+and have the usual runtime file/type metadata. `@Store(JSON)` is only valid on properties.
+
+The MySQL maintainer derives scalar and multi-valued indexes from embedded `@Unique` properties, and can add indexes
+for selective slow queries through JSON paths. Declare uniqueness on scalar fields inside the embedded class.
+MySQL multi-valued uniqueness applies across rows; repeated values inside one document are not rejected.
+Functional string keys currently use `CHAR(255)`. Compound indexes can contain at most one multi-valued key.
+Native JSON and functional/multi-valued indexes require MySQL 8.0.17 or newer.
+
+A JSON property may also specify its exact column name, using either
+`@Store('column_name', JSON)` or `@Store(JSON, 'column_name')`.
+`storeOf(target, property)` returns the resolved name or `false`; `storeFormatOf(target, property)` reads the mode.
+
+`storeOf(target, property)` returns the explicit base name, or the property name converted to snake_case.
+Excluded properties return `false`. Reference suffixes remain the responsibility of storage engines.
+`storeFormatOf(target, property)` reads `JSON`, `false` (excluded), or `undefined` (standard storage).
+
+
+`storeFormatOf(target)` returns `undefined` for both objects and classes. Property metadata helpers are internal.
